@@ -15,7 +15,7 @@ namespace TicketHub.Application.Common.Models
         public List<string> Errors { get; init; } = [];
 
         [JsonIgnore]
-        public int StatusCode { get; set; }
+        public int StatusCode { get; init; }
 
         public static ApiResponse<T> Ok(T data, string message = "Request successful") =>
              new()
@@ -43,7 +43,7 @@ namespace TicketHub.Application.Common.Models
                 StatusCode = 201
             };
 
-        public static ApiResponse<T> BadRequest(List<string>? errors, string message = "Bad request") =>
+        public static ApiResponse<T> BadRequest(string message, List<string>? errors = null) =>
             new()
             {
                 Success = false,
