@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using TicketHub.Application.Features.Categories;
-
+using TicketHub.Application.Features.Venues;
 namespace TicketHub.Application
 {
     public static class DependencyInjection
@@ -19,6 +19,7 @@ namespace TicketHub.Application
                 typeof(DependencyInjection).Assembly);
 
             services.AddScoped<ICategoryService, CategoryService>();
+            services.AddScoped<IVenueService, VenueService>();
 
             return services;
             
