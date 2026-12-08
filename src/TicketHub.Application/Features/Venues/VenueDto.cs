@@ -28,7 +28,7 @@ namespace TicketHub.Application.Features.Venues
         [Required, MaxLength(200)]
         public string Name { get; init; } = string.Empty;
 
-        [Required, MaxLength(300)]
+        [Required, MaxLength(100)]
         public string Address { get; init; } = string.Empty;
 
         [Required, MaxLength(100)]
