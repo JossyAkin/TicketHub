@@ -67,5 +67,13 @@ namespace TicketHub.Application.Common.Models
                 Message = message,
                 StatusCode = 500
             };
+
+        public static ApiResponse<T> Unauthorized(string message = "Unauthorized access") =>
+            new()
+            {
+                Success = false,
+                Message = message,
+                StatusCode = 401
+            };
     }
 }

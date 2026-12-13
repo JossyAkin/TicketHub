@@ -3,6 +3,7 @@ using TicketHub.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using TicketHub.Application.Common.Models;
 using TicketHub.Api.Middleware;
+using TicketHub.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+await IdentitySeeder.SeedRolesAsync(app.Services);
 app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
