@@ -75,5 +75,13 @@ namespace TicketHub.Application.Common.Models
                 Message = message,
                 StatusCode = 401
             };
+
+        public static ApiResponse<T> Forbidden(string message = " sorry, you do not have permission to perform this action.") =>
+            new()
+            {
+                Success = false,
+                Message = message,
+                StatusCode = 403
+            };
     }
 }

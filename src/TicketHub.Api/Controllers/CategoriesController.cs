@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 
 using TicketHub.Application.Common.Models;
 using TicketHub.Application.Features.Categories;
+using TicketHub.Domain.Constants;
 using TicketHub.Domain.Entities;
 
 namespace TicketHub.Api.Controllers
@@ -39,6 +41,7 @@ namespace TicketHub.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Organizer)]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status409Conflict)]
@@ -49,6 +52,7 @@ namespace TicketHub.Api.Controllers
         }
 
         [HttpPut("{id:guid}")]
+        [Authorize(Roles = Roles.Organizer)]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status404NotFound)]
@@ -60,7 +64,8 @@ namespace TicketHub.Api.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        
+        [Authorize(Roles = Roles.Organizer)]
+
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status409Conflict)]
