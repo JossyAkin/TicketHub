@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using TicketHub.Application.Common.Interfaces;
 using TicketHub.Application.Common.Models;
 using TicketHub.Domain.Entities;
+using TicketHub.Domain.Enums;
 
 namespace TicketHub.Application.Features.Events
 {
@@ -115,6 +116,75 @@ namespace TicketHub.Application.Features.Events
             return ApiResponse<EventDto>.Created(created!, "Event created succesfully.");
         }
 
+        public  async Task<ApiResponse<EventDto>> UpdateAsync(Guid id, UpdateEventDto dto, string userId)
+        {
+            var existing = await _context.Events
+            .FirstOrDefaultAsync(e => e.Id == id);
 
+            if(existing is null)
+               return ApiResponse<EventDto>.NotFound($"Event with id {id} not found");
+
+            if(existing.OrganizerId != userId)
+              return ApiResponse<EventDto>.Forbidden("you can only edit your own events.");
+
+           if(existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
+            {
+                return ApiResponse<EventDto>.BadRequest($"A {existing.Status} event cannot be edited.");
+            }
+
+            if (dto.StartsAt <= DateTime.UtcNow)
+            {
+                return ApiResponse<EventDto>.BadRequest("Event must start in the future.");
+            }
+
+            if (dto.EndsAt <= dto.StartsAt)
+            {
+                return ApiResponse<EventDto>.BadRequest("Event must end after it starts.");
+            }
+
+            if (!await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId))
+            {
+                return ApiResponse<EventDto>.BadRequest($"Category with id {dto.CategoryId} does not exist.");
+            }
+
+            if (!await _context.Venues.AnyAsync(v => v.Id == dto.VenueId))
+            {
+                return ApiResponse<EventDto>.BadRequest($"Venue with id {dto.VenueId} does not exist.");
+
+            }
+
+            _mapper.Map(dto, existing);
+            existing.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            var updated = await _context.Events
+            .AsNoTracking()
+            .Where(e =>e.Id == id)
+            .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
+
+            return ApiResponse<EventDto>.Ok(updated!, "Event updated succesfully.");
+
+        }
+        public async Task<ApiResponse<bool>> DeleteAsync(Guid id, string userId)
+        {
+            var existing = await _context.Events
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (existing is null)
+                return ApiResponse<bool>.NotFound($"Event with id {id} not found");
+
+            if (existing.OrganizerId != userId)
+                return ApiResponse<bool>.Forbidden("you can only delete your own events.");
+
+            var hasTickets = await _context.Tickets.AnyAsync(t => t.TicketType!.EventId == id);
+            if (hasTickets)
+                return ApiResponse<bool>.Conflict("This event has sold tickets and cannot be deleted. Cancel it instead.");
+
+            _context.Events.Remove(existing);
+            await _context.SaveChangesAsync();
+
+            return ApiResponse<bool>.Ok(true, "Event deleted successfully.");
+        }
     }
 }

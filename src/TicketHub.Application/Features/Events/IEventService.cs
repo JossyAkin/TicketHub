@@ -12,5 +12,8 @@ namespace TicketHub.Application.Features.Events
         Task<ApiResponse<List<EventDto>>> GetAllAsync();
         Task<ApiResponse<EventDto>> GetByIdAsync(Guid id);
         Task<ApiResponse<EventDto>> CreateAsync(CreateEventDto dto, string organizerId);
+
+        Task<ApiResponse<EventDto>> UpdateAsync(Guid id, UpdateEventDto dto, string userId);
+        Task<ApiResponse<bool>> DeleteAsync(Guid id, string userId);
     }
 }
