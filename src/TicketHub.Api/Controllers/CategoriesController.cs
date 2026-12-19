@@ -5,8 +5,6 @@ using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ApiExplorer;
-
 using TicketHub.Application.Common.Models;
 using TicketHub.Application.Features.Categories;
 using TicketHub.Domain.Constants;
