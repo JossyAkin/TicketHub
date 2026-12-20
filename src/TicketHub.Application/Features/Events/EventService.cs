@@ -125,7 +125,7 @@ namespace TicketHub.Application.Features.Events
                return ApiResponse<EventDto>.NotFound($"Event with id {id} not found");
 
             if(existing.OrganizerId != userId)
-              return ApiResponse<EventDto>.Forbidden("you can only edit your own events.");
+              return ApiResponse<EventDto>.Forbidden("sorry,you can only edit your own events.");
 
            if(existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
             {
@@ -175,7 +175,7 @@ namespace TicketHub.Application.Features.Events
                 return ApiResponse<bool>.NotFound($"Event with id {id} not found");
 
             if (existing.OrganizerId != userId)
-                return ApiResponse<bool>.Forbidden("you can only delete your own events.");
+                return ApiResponse<bool>.Forbidden("sorry,you can only delete your own events.");
 
             var hasTickets = await _context.Tickets.AnyAsync(t => t.TicketType!.EventId == id);
             if (hasTickets)
