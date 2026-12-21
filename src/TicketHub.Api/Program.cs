@@ -1,12 +1,28 @@
+using TicketHub.Application;
 using TicketHub.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using TicketHub.Application.Common.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 
 // Add services to the container.
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication(builder.Configuration);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState.Values
+        .SelectMany(v =>v.Errors)
+        .Select(e =>e.ErrorMessage)
+        .ToList();
+
+        var response = ApiResponse<object>.BadRequest("Validation failed", errors);
+        return new BadRequestObjectResult(response);
+    };
+});
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
