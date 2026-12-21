@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using TicketHub.Application.Common.Interfaces;
+using TicketHub.Application.Features.Auth;
+using TicketHub.Infrastructure.Identity;
 using TicketHub.Infrastructure.Persistence;
 
 namespace TicketHub.Infrastructure
@@ -22,6 +25,20 @@ namespace TicketHub.Infrastructure
 
             services.AddScoped<IApplicationDbContext>(provider =>
            provider.GetRequiredService<TicketHubDbContext>());
+
+           services.AddIdentityCore<ApplicationUser>(options =>
+           {
+               options.User.RequireUniqueEmail = true;
+               options.Password.RequireDigit = true;
+               options.Password.RequireLowercase = true;
+               options.Password.RequireUppercase = true;
+               options.Password.RequireNonAlphanumeric = false;
+           })
+           .AddRoles<IdentityRole>()
+           .AddEntityFrameworkStores<TicketHubDbContext>();
+
+           services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+           services.AddScoped<IAuthService, AuthService>();
 
             return services;
         }

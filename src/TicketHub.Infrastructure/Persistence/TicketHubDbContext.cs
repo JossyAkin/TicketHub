@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TicketHub.Application.Common.Interfaces;
 using TicketHub.Domain.Entities;
+using TicketHub.Infrastructure.Identity;
 
 
 namespace TicketHub.Infrastructure.Persistence
 {
-    public class TicketHubDbContext : DbContext,  IApplicationDbContext
+    public class TicketHubDbContext : IdentityDbContext<ApplicationUser>,  IApplicationDbContext
     {
         public TicketHubDbContext(DbContextOptions<TicketHubDbContext> options) : base(options)
         {
