@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using TicketHub.Application.Common.Interfaces;
 using TicketHub.Application.Features.Auth;
+using TicketHub.Application.Features.Events;
 using TicketHub.Infrastructure.Identity;
 using TicketHub.Infrastructure.Persistence;
 
@@ -39,6 +40,7 @@ namespace TicketHub.Infrastructure
 
            services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
            services.AddScoped<IAuthService, AuthService>();
+           services.AddScoped<IEventService, EventService>();
 
             return services;
         }

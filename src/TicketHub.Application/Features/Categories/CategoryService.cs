@@ -51,7 +51,7 @@ namespace TicketHub.Application.Features.Categories
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
 
-            return ApiResponse<CategoryDto>.Ok(_mapper.Map<CategoryDto>(category), "Category created succesfully.");
+            return ApiResponse<CategoryDto>.Created(_mapper.Map<CategoryDto>(category), "Category created succesfully.");
         }
 
         public async Task<ApiResponse<List<CategoryDto>>> GetAllAsync()
