@@ -59,5 +59,13 @@ namespace TicketHub.Application.Common.Models
                 Message = message,
                 StatusCode = 409
             };
+
+        public static ApiResponse<T> ServerError(string message = "An unexpected error occurred") =>
+            new()
+            {
+                Success = false,
+                Message = message,
+                StatusCode = 500
+            };
     }
 }
