@@ -15,5 +15,8 @@ namespace TicketHub.Application.Features.Events
 
         Task<ApiResponse<EventDto>> UpdateAsync(Guid id, UpdateEventDto dto, string userId);
         Task<ApiResponse<bool>> DeleteAsync(Guid id, string userId);
+
+        Task<ApiResponse<EventDto>> PublishAsync(Guid id, string userId);
+        Task<ApiResponse<EventDto>> CancelAsync(Guid id, string userId);
     }
 }

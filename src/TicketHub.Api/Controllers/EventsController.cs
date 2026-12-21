@@ -71,5 +71,30 @@ namespace TicketHub.Api.Controllers
         {
             return Result(await _eventService.DeleteAsync(id, CurrentUserId));
         }
+
+        [Authorize(Roles = Roles.Organizer)]
+        [HttpPost("{id:guid}/publish")]
+        [Authorize(Roles = Roles.Organizer)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status404NotFound)]
+
+        public async Task<ActionResult<ApiResponse<EventDto>>> Publish(Guid id)
+        {
+            return Result(await _eventService.PublishAsync(id, CurrentUserId));
+        }
+
+        [Authorize(Roles = Roles.Organizer)]
+        [HttpPost("{id:guid}/cancel")]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponse<EventDto>), StatusCodes.Status404NotFound)]
+
+        public async Task<ActionResult<ApiResponse<EventDto>>> Cancel(Guid id)
+        {
+            return Result(await _eventService.CancelAsync(id, CurrentUserId));
+        }
     }
 }

@@ -186,5 +186,60 @@ namespace TicketHub.Application.Features.Events
 
             return ApiResponse<bool>.Ok(true, "Event deleted successfully.");
         }
+
+        public async Task<ApiResponse<EventDto>> PublishAsync(Guid id, string userId)
+        {
+            var existing = await _context.Events.FirstOrDefaultAsync(e =>e.Id == id);
+            if (existing is null)
+        
+                return ApiResponse<EventDto>.NotFound($"Event with id {id} not found.");
+                
+            if (existing.OrganizerId != userId)
+                return ApiResponse<EventDto>.Forbidden("sorry, you can only publish your own events");
+
+            if(existing.Status != EventStatus.Draft)
+               return ApiResponse<EventDto>.BadRequest($"Only draft events can be published. this event is {existing.Status}");
+
+            if(existing.StartsAt <= DateTime.UtcNow)
+               return ApiResponse<EventDto>.BadRequest("sorry, you cannot publish an event that has already started.");
+
+            existing.Status = EventStatus.Published;
+            existing.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            var published = await _context.Events
+            .AsNoTracking()
+            .Where(e =>e.Id == id)
+            .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
+
+            return ApiResponse<EventDto>.Ok(published!, "Event published successfully.");
+
+        }
+
+        public async  Task<ApiResponse<EventDto>> CancelAsync(Guid id, string userId)
+        {
+            var existing = await _context.Events.FirstOrDefaultAsync(e => e.Id == id);
+            if (existing is null)
+
+                return ApiResponse<EventDto>.NotFound($"Event with id {id} not found.");
+
+            if (existing.OrganizerId != userId)
+                return ApiResponse<EventDto>.Forbidden("Sorry, you can only cancel your own events");
+
+            if(existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
+                return ApiResponse<EventDto>.BadRequest($"A {existing.Status} event cannot be cancelled.");
+            
+            existing.Status = EventStatus.Cancelled;
+            existing.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            var cancelled = await _context.Events
+            .AsNoTracking()
+            .Where(e => e.Id == id)
+            .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
+
+            return ApiResponse<EventDto>.Ok(cancelled!, "Event cancelled successfully.");
+        }
     }
 }
