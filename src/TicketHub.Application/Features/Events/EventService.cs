@@ -22,7 +22,7 @@ namespace TicketHub.Application.Features.Events
 
         public EventService(IApplicationDbContext context, IMapper mapper)
         {
-            
+
             _context = context;
             _mapper = mapper;
         }
@@ -31,7 +31,7 @@ namespace TicketHub.Application.Features.Events
         {
             var events = await _context.Events
             .AsNoTracking()
-            .OrderBy(e =>e.StartsAt)
+            .OrderBy(e => e.StartsAt)
             .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
             return ApiResponse<List<EventDto>>.Ok(events, "Events retrieved succesfully");
@@ -62,14 +62,14 @@ namespace TicketHub.Application.Features.Events
 
             //ProjectTo has two benefits, and joins are only one of them
             // 1.It only fetches the columns the DTO needs.
-             // 2.It adds JOINs if the DTO needs data from related tables.
+            // 2.It adds JOINs if the DTO needs data from related tables.
             var eventDto = await _context.Events
             .AsNoTracking()
-            .Where(e =>e.Id == id)
+            .Where(e => e.Id == id)
             .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync();
 
-            if(eventDto is null)
+            if (eventDto is null)
             {
                 return ApiResponse<EventDto>.NotFound($"event with id {id} not found.");
             }
@@ -79,9 +79,9 @@ namespace TicketHub.Application.Features.Events
 
         }
 
-        public async Task <ApiResponse<EventDto>> CreateAsync(CreateEventDto dto, string organizerId)
+        public async Task<ApiResponse<EventDto>> CreateAsync(CreateEventDto dto, string organizerId)
         {
-            if(dto.StartsAt <= DateTime.UtcNow)
+            if (dto.StartsAt <= DateTime.UtcNow)
             {
                 return ApiResponse<EventDto>.BadRequest("Event must start in the future.");
             }
@@ -91,43 +91,44 @@ namespace TicketHub.Application.Features.Events
                 return ApiResponse<EventDto>.BadRequest("Event must end after it starts.");
             }
 
-            if(!await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId))
+            if (!await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId))
             {
                 return ApiResponse<EventDto>.BadRequest($"Category with id {dto.CategoryId} does not exist.");
             }
 
-            if(!await _context.Venues.AnyAsync(v =>v.Id ==dto.VenueId))
+            if (!await _context.Venues.AnyAsync(v => v.Id == dto.VenueId))
             {
                 return ApiResponse<EventDto>.BadRequest($"Venue with id {dto.VenueId} does not exist.");
             }
-            
+
             var newEvent = _mapper.Map<Event>(dto);
             newEvent.OrganizerId = organizerId;
 
             _context.Events.Add(newEvent);
             await _context.SaveChangesAsync();
 
+            // reload from database to get the category and venue names, since they are not part of the create dto
             var created = await _context.Events
             .AsNoTracking()
-            .Where(e =>e.Id == newEvent.Id)
+            .Where(e => e.Id == newEvent.Id)
             .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync();
 
             return ApiResponse<EventDto>.Created(created!, "Event created succesfully.");
         }
 
-        public  async Task<ApiResponse<EventDto>> UpdateAsync(Guid id, UpdateEventDto dto, string userId)
+        public async Task<ApiResponse<EventDto>> UpdateAsync(Guid id, UpdateEventDto dto, string userId)
         {
             var existing = await _context.Events
             .FirstOrDefaultAsync(e => e.Id == id);
 
-            if(existing is null)
-               return ApiResponse<EventDto>.NotFound($"Event with id {id} not found");
+            if (existing is null)
+                return ApiResponse<EventDto>.NotFound($"Event with id {id} not found");
 
-            if(existing.OrganizerId != userId)
-              return ApiResponse<EventDto>.Forbidden("sorry,you can only edit your own events.");
+            if (existing.OrganizerId != userId)
+                return ApiResponse<EventDto>.Forbidden("sorry,you can only edit your own events.");
 
-           if(existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
+            if (existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
             {
                 return ApiResponse<EventDto>.BadRequest($"A {existing.Status} event cannot be edited.");
             }
@@ -159,7 +160,7 @@ namespace TicketHub.Application.Features.Events
 
             var updated = await _context.Events
             .AsNoTracking()
-            .Where(e =>e.Id == id)
+            .Where(e => e.Id == id)
             .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync();
 
@@ -189,19 +190,23 @@ namespace TicketHub.Application.Features.Events
 
         public async Task<ApiResponse<EventDto>> PublishAsync(Guid id, string userId)
         {
-            var existing = await _context.Events.FirstOrDefaultAsync(e =>e.Id == id);
+            var existing = await _context.Events.FirstOrDefaultAsync(e => e.Id == id);
             if (existing is null)
-        
+
+
                 return ApiResponse<EventDto>.NotFound($"Event with id {id} not found.");
-                
+
             if (existing.OrganizerId != userId)
                 return ApiResponse<EventDto>.Forbidden("sorry, you can only publish your own events");
 
-            if(existing.Status != EventStatus.Draft)
-               return ApiResponse<EventDto>.BadRequest($"Only draft events can be published. this event is {existing.Status}");
+            if (existing.Status != EventStatus.Draft)
+                return ApiResponse<EventDto>.BadRequest($"Only draft events can be published. this event is {existing.Status}");
 
-            if(existing.StartsAt <= DateTime.UtcNow)
-               return ApiResponse<EventDto>.BadRequest("sorry, you cannot publish an event that has already started.");
+            if (existing.StartsAt <= DateTime.UtcNow)
+                return ApiResponse<EventDto>.BadRequest("sorry, you cannot publish an event that has already started.");
+
+            if (!await _context.TicketTypes.AnyAsync(t => t.EventId == id))
+                return ApiResponse<EventDto>.BadRequest("Add at least one ticket type before publishing.");
 
             existing.Status = EventStatus.Published;
             existing.UpdatedAt = DateTime.UtcNow;
@@ -209,7 +214,7 @@ namespace TicketHub.Application.Features.Events
 
             var published = await _context.Events
             .AsNoTracking()
-            .Where(e =>e.Id == id)
+            .Where(e => e.Id == id)
             .ProjectTo<EventDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync();
 
@@ -217,7 +222,7 @@ namespace TicketHub.Application.Features.Events
 
         }
 
-        public async  Task<ApiResponse<EventDto>> CancelAsync(Guid id, string userId)
+        public async Task<ApiResponse<EventDto>> CancelAsync(Guid id, string userId)
         {
             var existing = await _context.Events.FirstOrDefaultAsync(e => e.Id == id);
             if (existing is null)
@@ -227,9 +232,9 @@ namespace TicketHub.Application.Features.Events
             if (existing.OrganizerId != userId)
                 return ApiResponse<EventDto>.Forbidden("Sorry, you can only cancel your own events");
 
-            if(existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
+            if (existing.Status == EventStatus.Cancelled || existing.Status == EventStatus.Completed)
                 return ApiResponse<EventDto>.BadRequest($"A {existing.Status} event cannot be cancelled.");
-            
+
             existing.Status = EventStatus.Cancelled;
             existing.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
